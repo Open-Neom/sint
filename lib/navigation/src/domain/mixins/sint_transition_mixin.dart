@@ -149,7 +149,7 @@ Cannot read the previousTitle for a route that has not yet been installed''');
     Animation<double> animation,
     Animation<double> secondaryAnimation,
     Widget child, {
-    bool limitedSwipe = false,
+    bool? limitedSwipe,
     double initialOffset = 0,
   }) {
     final route = rawRoute as SintPageRoute<T>;
@@ -157,6 +157,10 @@ Cannot read the previousTitle for a route that has not yet been installed''');
     final standalone =
         SintRoot.treeInitialized &&
         SintRootState.controller.config.useStandaloneDesign;
+    final effectiveLimitedSwipe =
+        limitedSwipe ??
+        route.limitedSwipe ??
+        (SintRoot.treeInitialized ? Sint.defaultLimitedSwipe : true);
     final finalCurve =
         route.curve ??
         (SintRoot.treeInitialized
@@ -190,7 +194,7 @@ Cannot read the previousTitle for a route that has not yet been installed''');
         assert(_isPopGestureEnabled(route, canSwipe(route), context));
         return _startPopGesture(route);
       },
-      limitedSwipe: limitedSwipe,
+      limitedSwipe: effectiveLimitedSwipe,
       gestureWidth: route.gestureWidth?.call(context) ?? kBackGestureWidth,
       initialOffset: initialOffset,
       child: child,
@@ -205,6 +209,21 @@ Cannot read the previousTitle for a route that has not yet been installed''');
         secondaryAnimation,
         gestureChild,
       );
+    }
+
+    if (route.transition == null && SintRoot.treeInitialized) {
+      final globalCustomTransition =
+          SintRootState.controller.config.customTransition;
+      if (globalCustomTransition != null) {
+        return globalCustomTransition.buildTransition(
+          context,
+          finalCurve,
+          route.alignment,
+          animation,
+          secondaryAnimation,
+          gestureChild,
+        );
+      }
     }
 
     /// Apply the curve by default without allocating a leaked CurvedAnimation.
@@ -386,21 +405,6 @@ Cannot read the previousTitle for a route that has not yet been installed''');
         );
 
       default:
-        final customTransition = SintRoot.treeInitialized
-            ? SintRoot.of(context).config.customTransition
-            : null;
-
-        if (customTransition != null) {
-          return customTransition.buildTransition(
-            context,
-            route.curve,
-            route.alignment,
-            curvedAnimation,
-            secondaryAnimation,
-            child,
-          );
-        }
-
         if (standalone) {
           return material.Theme.of(context).pageTransitionsTheme
               .buildTransitions(

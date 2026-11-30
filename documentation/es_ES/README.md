@@ -44,22 +44,21 @@ La mayoría de librerías de estado en Flutter están pensadas para formularios 
 
 ---
 
-## Novedades en 2.3.0
+## Novedades en 2.4.0
 
-1. **Primitivas Reactivas de Alta Frecuencia (`Sint.frameBatch`, `FrameThrottledRx`, `ObxSelect`)**:
-   - **`Sint.frameBatch(() { ... })` y `Sint.flushFrameBatch()`**: Agrupa mutaciones rápidas que llegan en múltiples ticks (sensores 256 Hz, playheads DAW, poses VR, tokens LLM) en **como máximo un flush alineado a VSync** con cero asignaciones por tick (**8× menos dispatches** y **3.56× más rápido** que `ValueNotifier` sin agrupar).
-   - **`FrameThrottledRx<T>` (`rx.throttledToFrame()` y `controller.frameThrottled(rx)`)**: Señal derivada alineada a VSync sin `Stream` ni `Timer` que omite notificaciones si no hay listeners o si el jitter sub-frame regresa al último valor emitido (`0 → 1 → 0` emite 0 rebuilds), con auto-dispose en `SintController.onClose()`.
-   - **`ObxSelect<T>`**: Widget selector fino inline (`ObxSelect(selector: ..., builder: ..., equals: ...)`) que reconstruye **solo** cuando cambia la porción proyectada.
-2. **CLI de Migración y Linter Arquitectónico de 10 Reglas (`dart run sint:migrate` y `dart run sint:audit`)**:
-   - CLIs en Dart puro (`bin/migrate.dart` y `bin/audit.dart`, cero dependencias nuevas) con `--dry-run`, `--apply`, `--strict`, `--fail-on-warnings`, `--rule=`, `--json` y supresión inline `// sint-ignore: <code>`.
-   - Reescribe `pubspec.yaml` (`get:` → `sint: ^2.3.0`) y símbolos/imports Dart (`Get*` → `Sint*`, `getPages:` → `sintPages:`), además de auditar **10 reglas reales**: `sint_no_get_connect`, `bind_put_closure_trap`, `sint_back_inside_modal`, `avoid_sint_put_in_build`, `avoid_direct_navigator`, `prefer_sint_find_or_null`, `prefer_sint_find_or_put`, `prefer_contract_binding`, `prefer_sint_batch` y `deprecated_flutter_ui_import` (`--strict`).
-3. **Diagnóstico en Tiempo de Ejecución, Hook `onRebuild` y VM Service Extensions (`Sint.diagnostics`)**:
-   - Inspector unificado de los 4 pilares (`Sint.diagnostics.snapshot()`, `stateSnapshot()`, `dependenciesSnapshot()`, `routesSnapshot()`, `localizationSnapshot()`).
-   - Perfilador opcional de hot-spots de rebuilds `Obx` / `ObxSelect` (`enableRebuildTracking`, `debugLabel:`, `rebuildStats()`) más el hook `Sint.diagnostics.onRebuild` para integrarse sin acoplamiento con watchdogs externos (como `sint_sentinel`).
-   - Registro automático de extensiones VM Service (`ext.sint.*`) en debug/profile (`!kReleaseMode`).
-4. **Ergonomía Validada en 70+ Módulos Open Neom (`Sint.findOrPut`, `Sint.argumentsAs<T>()` y Getters Seguros sin `SintRoot`)**:
-   - `Sint.findOrPut<T>(() => ...)` reemplaza `Sint.isRegistered<T>() ? Sint.find<T>() : Sint.put(T())` en una sola búsqueda `O(1)` respetando `SintScope`.
-   - `Sint.argumentsAs<T>()` ofrece lectura tipada sin crashes `TypeError`, y `arguments`/`parameters`/`pathParams`/`queryParams` devuelven valores seguros cuando `SintRoot` no está montado en tests headless.
+1. **Gesto de Retroceso Limitado al Borde en iOS por Defecto (`limitedSwipe: true`) y `SintApp.customTransition` Global ([#20](https://github.com/Open-Neom/sint/issues/20))**:
+   - En iOS el gesto interactivo de retorno usa por defecto únicamente el borde inicial (`limitedSwipe: true`), evitando interceptar arrastres horizontales dentro de `PageView` o tarjetas. El gesto en pantalla completa sigue disponible con `SintApp(limitedSwipe: false)` o `SintPage(limitedSwipe: false)`.
+   - `SintApp(customTransition: ...)` ahora entra en vigor automáticamente incluso sin especificar `defaultTransition`.
+2. **Workers Reactivos Zero-Stream en `SintService` (`SintWorkersMixin`) ([#16](https://github.com/Open-Neom/sint/issues/16))**:
+   - `SintService` comparte ahora el mismo motor síncrono de workers que `SintController` (`ever`, `everAll`, `everSync`, `once`, `debounce`, `interval`, `computed`, `frameThrottled`, `rxFuture`, `autoDispose`), con limpieza automática en `onClose()` y cero asignaciones si no se usan.
+3. **CLIs `sint:migrate` y `sint:audit` Expandidos a 12 Reglas ([#15](https://github.com/Open-Neom/sint/issues/15))**:
+   - Reescribe además `SnackPosition.BOTTOM/TOP` → `SnackPosition.bottom/top` y `GetSingleTickerProviderStateMixin` / `GetTickerProviderStateMixin` → mixins nativos de Flutter.
+   - Añade las reglas `sint_no_get_platform` (`WARN`, guiando a `kIsWeb` / `defaultTargetPlatform`) y `pubspec_intl_version` (`WARN`, detectando pins `intl <0.20` incompatibles con `material_ui ^1.11.1`).
+4. **Matriz de Benchmarks AOT Reproducible ([#18](https://github.com/Open-Neom/sint/issues/18)), Guía para Grandes Apps GetX ([#17](https://github.com/Open-Neom/sint/issues/17)) y Docs `pt_BR` ([#14](https://github.com/Open-Neom/sint/issues/14))**:
+   - Nuevo runner nativo AOT (`dart compile exe tool/aot_benchmark.dart`) comparando SINT vs `ValueNotifier`, Riverpod y BLoC en CRUD, telemetría 256 Hz, streaming LLM 240 tok/s y memoria RSS de 10,000 nodos ([`BASELINE_2.4.0_AOT.md`](../../test/benchmarks/BASELINE_2.4.0_AOT.md)).
+   - Guía comunitaria [`docs/MIGRATING_LARGE_GETX_APPS.md`](../../docs/MIGRATING_LARGE_GETX_APPS.md) y actualización completa de los 5 documentos en [`documentation/pt_BR/`](../pt_BR/README.md).
+5. **Primitivas de Alta Frecuencia (`Sint.frameBatch`, `FrameThrottledRx`, `ObxSelect`) y Diagnóstico (`Sint.diagnostics` / `ext.sint.*`)**:
+   - Coalescencia alineada a VSync, `Sint.findOrPut<T>()`, `Sint.argumentsAs<T>()`, hook `Sint.diagnostics.onRebuild` y extensiones VM Service para Flutter DevTools.
 
 ---
 
@@ -67,7 +66,7 @@ La mayoría de librerías de estado en Flutter están pensadas para formularios 
 
 ```yaml
 dependencies:
-  sint: ^2.3.0
+  sint: ^2.4.0
 ```
 
 ```dart
@@ -91,14 +90,15 @@ class TelemetryController extends SintController {
 
 ---
 
-## Benchmarks Verificados ([`four_pillars_benchmark_test.dart`](../../test/benchmarks/four_pillars_benchmark_test.dart) · [`high_frequency_benchmark_test.dart`](../../test/benchmarks/high_frequency_benchmark_test.dart))
+## Benchmarks Verificados ([`BASELINE_2.4.0_AOT.md`](../../test/benchmarks/BASELINE_2.4.0_AOT.md) · [`high_frequency_benchmark_test.dart`](../../test/benchmarks/high_frequency_benchmark_test.dart) · [`four_pillars_benchmark_test.dart`](../../test/benchmarks/four_pillars_benchmark_test.dart))
 
-| Carga de Trabajo | Mediana SINT 2.3 | Mediana Alternativa / Línea Base | Resultado |
+| Carga de Trabajo | Mediana SINT 2.4 | Mediana Alternativa / Línea Base | Resultado |
 | --- | ---: | ---: | --- |
-| **Pilar S (Alta Frecuencia)** — 60 Frames × 8 Ráfagas/Frame × 50 Suscriptores | **`20.6 µs`** (`Sint.frameBatch`, 3,000 dispatches)<br/>**`39.6 µs`** (`FrameThrottledRx`, 3,000 dispatches) | `73.3 µs` (`ValueNotifier`, 24,000 dispatches)<br/>`74.8 µs` (`Rx` sin batch, 24,000 dispatches) | **8× menos dispatches a UI**<br/>**3.56× más rápido** (`Sint.frameBatch`) · **1.85× más rápido** (`FrameThrottledRx`) |
-| **Pilar S (Transacción)** — Pantalla de 20 Widgets, 4 Campos + Total Derivado | **`0.23 µs/op`** (`Sint.batch` + `Computed`) | `0.37 µs/op` (`Rx` sin batch)<br/>`0.90 µs/op` (`ChangeNotifier`)<br/>`1.02 µs/op` (Copia Inmutable) | **1.6× más rápido** que `Rx` sin batch<br/>**4.0× – 4.5× más rápido** que `ChangeNotifier` / `BLoC` |
-| **Pilar N** — 1,000 Rutas con Prefijo Compartido (`/api/item999/:id`) | **`2.56 µs/op`** (Trie Multinivel) | `250.48 µs/op` (Escaneo regex 1er segmento / lineal) | **97.8× más rápido** (escalado constante $O(\text{depth})$) |
-| **Pilar I** — Búsqueda Caliente Tipada (`Sint.find<T>`) | **`0.021 µs/op`** (Registro `Type` reificado) | — | **~47M búsquedas/seg** (seguro en Web/Wasm) |
+| **AOT Nativo — Telemetría 256 Hz** (60 Frames × 8 Ráfagas × 50 Subs) | **`42.0 µs`** (`FrameThrottledRx`)<br/>**`45.0 µs`** (`Sint.frameBatch`) | `318.0 µs` (`ValueNotifier` / Riverpod)<br/>`508.0 µs` (BLoC / Cubit stream) | **8× menos dispatches · 0 objetos en heap**<br/>**7.57×** vs `ValueNotifier`/Riverpod · **12.1×** vs BLoC |
+| **AOT Nativo — Streaming LLM 240 tok/s** (60 Frames × 4 tok × 20 Subs) | **`38.0 µs`** (`Sint.frameBatch`, 1,200 disp.) | `140.0 µs` (`ValueNotifier`, 4,800 disp.)<br/>`142.0 µs` (Riverpod) · `181.0 µs` (BLoC) | **4× menos dispatches a UI**<br/>**3.68×** vs `ValueNotifier` · **4.76×** vs BLoC |
+| **AOT Nativo — Transacción CRUD** (2,000 × 4 campos, 20 Widgets) | **`164.0 µs`** (`Sint.batch` + `Computed`, 0 alloc) | `199.0 µs` (Riverpod `select`)<br/>`911.0 µs` (BLoC) · `2,060 µs` (`ValueNotifier`) | **12.56×** vs `ValueNotifier` sin batch<br/>**5.55×** vs BLoC · **1.21×** vs Riverpod `select` |
+| **AOT Nativo — 10,000 Nodos Activos (RSS)** | **`+0 KiB`** (`Rx` sin `Stream`) | `+512 KiB` (`ValueNotifier`)<br/>`+1,568 KiB` (Riverpod) · `+2,688 KiB` (BLoC) | **Sin sobrecarga de `StreamController` por señal** |
+| **Pilar N** — 1,000 Rutas con Prefijo Compartido (`/api/item999/:id`) | **`2.56 µs/op`** (Trie Multinivel) | `250.48 µs/op` (Escaneo regex lineal) | **97.8× más rápido** (escalado constante $O(\text{depth})$) |
 | **Ciclo Completo S·I·N·T** | **`3.57 µs/op`** | — | **~280,000 ciclos completos/seg** |
 
 ---
@@ -112,8 +112,8 @@ dart run sint:migrate . --dry-run
 # Aplicar migración de pubspec.yaml y símbolos Get* -> Sint*:
 dart run sint:migrate . --apply
 
-# Exportar diagnóstico JSON para CI:
-dart run sint:migrate . --json
+# Linter arquitectónico de solo lectura en CI (12 reglas):
+dart run sint:audit . --fail-on-warnings --strict --json
 ```
 
 > **Compatibilidad sin breaking changes en `2.x`**: Todos los alias `@Deprecated` (`Get`, `GetxController`, `GetMaterialApp`, `GetPage`, `GetBuilder`, `GetRouterOutlet`) permanecen operativos durante todo `2.x` antes de `3.0.0`.
@@ -125,5 +125,6 @@ dart run sint:migrate . --json
 - **Guías por Pilar**: [Estado](state_management.md) · [Inyección](injection_management.md) · [Navegación](navigation_management.md) · [Traducción](translation_management.md)
 - **Referencia para Asistentes IA**: [llms.txt](../../llms.txt)
 - **Migración Material / Cupertino Standalone**: [MIGRATION_DESIGN_SYSTEMS.md](../../MIGRATION_DESIGN_SYSTEMS.md)
+- **Guía de Migración para Grandes Apps GetX**: [docs/MIGRATING_LARGE_GETX_APPS.md](../../docs/MIGRATING_LARGE_GETX_APPS.md)
 - **Benchmarks y Metodología**: [test/benchmarks/README.md](../../test/benchmarks/README.md) · [performance/README.md](../../performance/README.md)
 - **Historial y Roadmap**: [CHANGELOG.md](../../CHANGELOG.md) · [ROADMAP.md](../../ROADMAP.md)

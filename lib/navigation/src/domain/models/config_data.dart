@@ -72,6 +72,7 @@ class ConfigData {
   final GlobalKey<material.ScaffoldMessengerState>?
   materialScaffoldMessengerKey;
   final bool? defaultPopGesture;
+  final bool defaultLimitedSwipe;
   final bool defaultOpaqueRoute;
   final Duration defaultTransitionDuration;
   final Curve defaultTransitionCurve;
@@ -134,6 +135,7 @@ class ConfigData {
     this.defaultDialogTransitionDuration = const Duration(milliseconds: 300),
     this.parameters = const {},
     required this.defaultPopGesture,
+    this.defaultLimitedSwipe = true,
     this.snackBarStyle,
     this.translateEndpoints = false,
     Routing? routing,
@@ -187,6 +189,7 @@ class ConfigData {
     cupertino.CupertinoThemeData? cupertinoTheme,
     GlobalKey<material.ScaffoldMessengerState>? materialScaffoldMessengerKey,
     bool? defaultPopGesture,
+    bool? defaultLimitedSwipe,
     bool? defaultOpaqueRoute,
     Duration? defaultTransitionDuration,
     Curve? defaultTransitionCurve,
@@ -265,6 +268,7 @@ class ConfigData {
           ? designConfiguration.materialScaffoldMessengerKey
           : materialScaffoldMessengerKey ?? this.materialScaffoldMessengerKey,
       defaultPopGesture: defaultPopGesture ?? this.defaultPopGesture,
+      defaultLimitedSwipe: defaultLimitedSwipe ?? this.defaultLimitedSwipe,
       defaultOpaqueRoute: defaultOpaqueRoute ?? this.defaultOpaqueRoute,
       defaultTransitionDuration:
           defaultTransitionDuration ?? this.defaultTransitionDuration,
@@ -332,6 +336,7 @@ class ConfigData {
         other.cupertinoTheme == cupertinoTheme &&
         other.materialScaffoldMessengerKey == materialScaffoldMessengerKey &&
         other.defaultPopGesture == defaultPopGesture &&
+        other.defaultLimitedSwipe == defaultLimitedSwipe &&
         other.defaultOpaqueRoute == defaultOpaqueRoute &&
         other.defaultTransitionDuration == defaultTransitionDuration &&
         other.defaultTransitionCurve == defaultTransitionCurve &&
@@ -391,6 +396,7 @@ class ConfigData {
         cupertinoTheme.hashCode ^
         materialScaffoldMessengerKey.hashCode ^
         defaultPopGesture.hashCode ^
+        defaultLimitedSwipe.hashCode ^
         defaultOpaqueRoute.hashCode ^
         defaultTransitionDuration.hashCode ^
         defaultTransitionCurve.hashCode ^

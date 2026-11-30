@@ -26,6 +26,7 @@ class SintPageRoute<T> extends PageRoute<T>
     this.alignment,
     this.transition,
     this.popGesture,
+    this.limitedSwipe,
     this.customTransition,
     this.barrierDismissible = false,
     this.barrierColor,
@@ -61,6 +62,7 @@ class SintPageRoute<T> extends PageRoute<T>
   @override
   final bool opaque;
   final bool? popGesture;
+  final bool? limitedSwipe;
 
   @override
   final bool barrierDismissible;

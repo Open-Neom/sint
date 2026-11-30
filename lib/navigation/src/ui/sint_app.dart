@@ -92,6 +92,7 @@ class SintApp extends StatelessWidget {
     this.enableLog = kDebugMode,
     this.logWriterCallback,
     this.popGesture,
+    this.limitedSwipe,
     this.smartManagement = SmartManagement.full,
     this.initialBinding,
     this.binds = const [],
@@ -161,6 +162,7 @@ class SintApp extends StatelessWidget {
     this.enableLog = kDebugMode,
     this.logWriterCallback,
     this.popGesture,
+    this.limitedSwipe,
     this.smartManagement = SmartManagement.full,
     this.initialBinding,
     this.binds = const [],
@@ -220,6 +222,7 @@ class SintApp extends StatelessWidget {
   final bool? enableLog;
   final LogWriterCallback? logWriterCallback;
   final bool? popGesture;
+  final bool? limitedSwipe;
   final SmartManagement smartManagement;
   final BindingsInterface? initialBinding;
   final List<Bind> binds;
@@ -299,6 +302,7 @@ class SintApp extends StatelessWidget {
         translationsKeys: translationsKeys,
         unknownRoute: unknownRoute,
         defaultPopGesture: popGesture,
+        defaultLimitedSwipe: limitedSwipe ?? true,
         defaultOpaqueRoute: opaqueRoute ?? true,
         snackBarStyle: snackBarStyle,
         translateEndpoints: translateEndpoints,

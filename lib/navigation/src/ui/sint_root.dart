@@ -277,7 +277,7 @@ class SintRootState extends State<SintRoot> with WidgetsBindingObserver {
     Sint.isLogEnable = config.enableLog ?? kDebugMode;
     Sint.log = config.logWriterCallback ?? defaultLogWriterCallback;
 
-    if (config.defaultTransition == null) {
+    if (config.defaultTransition == null && config.customTransition == null) {
       config = config.copyWith(defaultTransition: getThemeTransition());
     }
 

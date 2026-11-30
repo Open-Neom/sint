@@ -116,6 +116,8 @@ Options:
 
 Audit Rules:
   WARN  sint_no_get_connect           Legacy GetConnect usage (excluded by SINT)
+  WARN  sint_no_get_platform          Legacy GetPlatform.* usage (use kIsWeb / defaultTargetPlatform)
+  WARN  pubspec_intl_version          pubspec.yaml pins intl <0.20 (material_ui ^1.11.1 requires ^0.20.2)
   WARN  bind_put_closure_trap         Bind.put(() => ...) registers a Function instead of instance
   WARN  sint_back_inside_modal        Sint.back() inside dialog/sheet (use Sint.pop())
   WARN  avoid_sint_put_in_build       Unconditional Sint.put() inside Widget.build()
@@ -230,8 +232,8 @@ class MigrationReport {
       ..writeln('═══════════════════════════════════════════════════════')
       ..writeln(
         auditOnly
-            ? '  SINT 2.3 Architectural Audit Report'
-            : '  SINT 2.3 Migration & Audit Report',
+            ? '  SINT 2.4 Architectural Audit Report'
+            : '  SINT 2.4 Migration & Audit Report',
       )
       ..writeln('═══════════════════════════════════════════════════════')
       ..writeln('Target directory : $rootPath')
@@ -295,7 +297,7 @@ class MigrationReport {
 
 /// Core GetX -> SINT source migrator and architectural auditor.
 class SintMigrator {
-  static const String sintVersionConstraint = '^2.3.0';
+  static const String sintVersionConstraint = '^2.4.0';
 
   static const Set<String> _ignoredDirs = {
     '.dart_tool',
@@ -320,11 +322,20 @@ class SintMigrator {
     multiLine: true,
   );
 
+  static final RegExp _pubspecIntlDepPattern = RegExp(
+    r'^\s+intl\s*:\s*([^\n#]+)',
+  );
+
   static final List<(RegExp, String)> _codeSymbolRules = [
     (RegExp(r'\bGetMaterialApp\b'), 'SintMaterialApp'),
     (RegExp(r'\bGetCupertinoApp\b'), 'SintCupertinoApp'),
     (RegExp(r'\bGetxController\b'), 'SintController'),
     (RegExp(r'\bGetxService\b'), 'SintService'),
+    (
+      RegExp(r'\bGetSingleTickerProviderStateMixin\b'),
+      'SingleTickerProviderStateMixin',
+    ),
+    (RegExp(r'\bGetTickerProviderStateMixin\b'), 'TickerProviderStateMixin'),
     (RegExp(r'\bGetPageRoute\b'), 'SintPageRoute'),
     (RegExp(r'\bGetPage\b'), 'SintPage'),
     (RegExp(r'\bGetMiddleware\b'), 'SintMiddleware'),
@@ -333,11 +344,14 @@ class SintMigrator {
     (RegExp(r'\bGetRouterOutlet\b'), 'SintRouterOutlet'),
     (RegExp(r'\bGetSnackBar\b'), 'SintSnackBar'),
     (RegExp(r'\bGetObserver\b'), 'SintObserver'),
+    (RegExp(r'\bSnackPosition\.BOTTOM\b'), 'SnackPosition.bottom'),
+    (RegExp(r'\bSnackPosition\.TOP\b'), 'SnackPosition.top'),
     (RegExp(r'\bgetPages\s*:'), 'sintPages:'),
     (RegExp(r'\bGet\.'), 'Sint.'),
   ];
 
   static final RegExp _getConnectPattern = RegExp(r'\bGetConnect\b');
+  static final RegExp _getPlatformPattern = RegExp(r'\bGetPlatform\b');
   static final RegExp _navigatorPattern = RegExp(r'\bNavigator\s*\.');
   static final RegExp _bindPutClosurePattern = RegExp(
     r'\bBind\.put\s*(?:<(?:[^<>]|<[^>]*>)+>)?\s*\(\s*\([^)]*\)\s*=>',
@@ -397,7 +411,11 @@ class SintMigrator {
       final FileMigrationResult result;
 
       if (file.path.endsWith('pubspec.yaml')) {
-        result = migratePubspec(original, filePath: rel);
+        result = migratePubspec(
+          original,
+          filePath: rel,
+          ruleFilter: ruleFilter,
+        );
       } else {
         result = migrateDartSource(
           original,
@@ -426,28 +444,62 @@ class SintMigrator {
     );
   }
 
-  /// Migrates `get:` dependency entries inside a `pubspec.yaml` string.
+  /// Migrates `get:` dependency entries inside a `pubspec.yaml` string and runs
+  /// compatibility preflight checks (such as legacy `intl` constraints).
   static FileMigrationResult migratePubspec(
     String content, {
     required String filePath,
+    Set<String>? ruleFilter,
   }) {
     var replacements = 0;
     final lines = content.split('\n');
     final out = <String>[];
+    final findings = <AuditFinding>[];
     var inDependencies = false;
+    var inIntlCheckScope = false;
     var hasSintAlready = RegExp(
       r'^\s+sint\s*:',
       multiLine: true,
     ).hasMatch(content);
 
-    for (final line in lines) {
+    for (var i = 0; i < lines.length; i++) {
+      final line = lines[i];
       final trimmed = line.trim();
       if (RegExp(r'^[a-zA-Z0-9_]+\s*:').hasMatch(line)) {
         inDependencies =
             trimmed.startsWith('dependencies:') ||
             trimmed.startsWith('dev_dependencies:') ||
             trimmed.startsWith('dependency_overrides:');
+        inIntlCheckScope =
+            trimmed.startsWith('dependencies:') ||
+            trimmed.startsWith('dev_dependencies:');
       }
+
+      if (inIntlCheckScope) {
+        final intlMatch = _pubspecIntlDepPattern.firstMatch(line);
+        if (intlMatch != null &&
+            _isLegacyIntlConstraint(intlMatch.group(1)!) &&
+            (ruleFilter == null ||
+                ruleFilter.contains('pubspec_intl_version'))) {
+          final prev = i > 0 ? lines[i - 1] : '';
+          final suppressed =
+              line.contains('sint-ignore: pubspec_intl_version') ||
+              prev.contains('sint-ignore: pubspec_intl_version');
+          if (!suppressed) {
+            findings.add(
+              AuditFinding(
+                filePath: filePath,
+                line: i + 1,
+                code: 'pubspec_intl_version',
+                severity: AuditSeverity.warning,
+                message:
+                    'Legacy `intl` constraint (${intlMatch.group(1)!.trim()}) may conflict with Flutter 3.50+ standalone `material_ui ^1.11.1`, which requires `intl: ^0.20.2`. Upgrade to `intl: ^0.20.2` (or add a temporary `dependency_overrides` entry while migrating).',
+              ),
+            );
+          }
+        }
+      }
+
       if (inDependencies && _pubspecGetDepPattern.hasMatch(line)) {
         replacements++;
         if (hasSintAlready) {
@@ -470,8 +522,36 @@ class SintMigrator {
       changed: updated != content,
       replacements: replacements,
       updatedContent: updated,
-      findings: const [],
+      findings: findings,
     );
+  }
+
+  static bool _isLegacyIntlConstraint(String raw) {
+    final cleaned = raw.trim().replaceAll("'", '').replaceAll('"', '').trim();
+    if (cleaned.isEmpty || cleaned == 'any') return false;
+
+    final caretOrExact = RegExp(r'^(\^)?0\.(\d+)(?:\.(\d+))?(?:[-+][^\s]*)?$')
+        .firstMatch(cleaned);
+    if (caretOrExact != null) {
+      final hasCaret = caretOrExact.group(1) != null;
+      final minor = int.parse(caretOrExact.group(2)!);
+      final patch = int.tryParse(caretOrExact.group(3) ?? '0') ?? 0;
+      if (minor < 20) return true;
+      if (!hasCaret && minor == 20 && patch < 2) return true;
+      return false;
+    }
+
+    final upperBound = RegExp(r'(<(=)?)\s*0\.(\d+)(?:\.(\d+))?')
+        .firstMatch(cleaned);
+    if (upperBound != null) {
+      final isInclusive = upperBound.group(2) != null;
+      final minor = int.parse(upperBound.group(3)!);
+      final patch = int.tryParse(upperBound.group(4) ?? '0') ?? 0;
+      if (minor < 20) return true;
+      if (minor == 20 && (isInclusive ? patch < 2 : patch <= 2)) return true;
+    }
+
+    return false;
   }
 
   /// Migrates GetX imports and symbols in a single Dart source string while
@@ -614,6 +694,16 @@ class SintMigrator {
           code: 'sint_no_get_connect',
           severity: AuditSeverity.warning,
           message: 'SINT excludes HTTP/socket clients by design. Replace GetConnect with `package:http` or `package:dio` in your data layer.',
+        );
+      }
+
+      if (_getPlatformPattern.hasMatch(codeOnly)) {
+        addFinding(
+          lineIndex: i,
+          lineNum: lineNum,
+          code: 'sint_no_get_platform',
+          severity: AuditSeverity.warning,
+          message: 'SINT excludes `GetPlatform` by design. Replace `GetPlatform.isWeb` with `kIsWeb` and OS checks with `defaultTargetPlatform == TargetPlatform.iOS/android/...` from `package:flutter/foundation.dart`.',
         );
       }
 

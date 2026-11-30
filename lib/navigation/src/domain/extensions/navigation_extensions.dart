@@ -115,6 +115,7 @@ extension NavigationExtension on SintInterface {
     List<BindingsInterface> bindings = const [],
     bool preventDuplicates = true,
     bool? popGesture,
+    bool? limitedSwipe,
     bool showCupertinoParallax = true,
     double Function(BuildContext context)? gestureWidth,
     bool rebuildStack = true,
@@ -144,6 +145,7 @@ extension NavigationExtension on SintInterface {
       bindings: bindings,
       preventDuplicates: preventDuplicates,
       popGesture: popGesture,
+      limitedSwipe: limitedSwipe,
       showCupertinoParallax: showCupertinoParallax,
       gestureWidth: gestureWidth,
       rebuildStack: rebuildStack,
@@ -674,6 +676,7 @@ extension NavigationExtension on SintInterface {
     Transition? transition,
     Curve? curve,
     bool? popGesture,
+    bool? limitedSwipe,
     String? id,
     String? routeName,
     dynamic arguments,
@@ -703,6 +706,7 @@ extension NavigationExtension on SintInterface {
       transition: transition,
       curve: curve,
       popGesture: popGesture,
+      limitedSwipe: limitedSwipe,
       id: id,
       routeName: routeName,
       arguments: arguments,
@@ -755,6 +759,7 @@ extension NavigationExtension on SintInterface {
     bool Function(SintPage<dynamic>)? predicate,
     bool? opaque,
     bool? popGesture,
+    bool? limitedSwipe,
     String? id,
     String? routeName,
     dynamic arguments,
@@ -788,6 +793,7 @@ extension NavigationExtension on SintInterface {
       predicate: predicate,
       opaque: opaque ?? defaultOpaqueRoute,
       popGesture: popGesture,
+      limitedSwipe: limitedSwipe,
       id: id,
       routeName: routeName,
       arguments: arguments,
@@ -1140,6 +1146,7 @@ extension NavigationExtension on SintInterface {
   ConfigData get _getxController => SintRootState.controller.config;
 
   bool? get defaultPopGesture => _getxController.defaultPopGesture;
+  bool get defaultLimitedSwipe => _getxController.defaultLimitedSwipe;
   bool get defaultOpaqueRoute => _getxController.defaultOpaqueRoute;
 
   Transition? get defaultTransition => _getxController.defaultTransition;

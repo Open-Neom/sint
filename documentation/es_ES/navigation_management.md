@@ -144,7 +144,9 @@ await Sint.bottomSheet(const MixerSheet());
 
 ---
 
-## Navegación Anidada (`SintRouterOutlet`) y Diagnóstico
+## Gestos iOS, Navegación Anidada (`SintRouterOutlet`) y Diagnóstico
+
+- **Gesto de retroceso limitado al borde en iOS por defecto (`limitedSwipe: true`, SINT 2.4)**: En iOS los arrastres horizontales dentro de `PageView` o tarjetas ya no son interceptados por el pop de la ruta. Para gesto en pantalla completa usa `SintApp(limitedSwipe: false)` o `SintPage(limitedSwipe: false)`, y ajusta la zona del borde con `gestureWidth`. Además, `SintApp(customTransition: ...)` se aplica globalmente sin necesidad de omitir/definir `defaultTransition`.
 
 ```dart
 SintRouterOutlet(

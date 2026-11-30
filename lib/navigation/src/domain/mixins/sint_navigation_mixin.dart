@@ -19,6 +19,7 @@ mixin SintNavigationMixin {
     List<BindingsInterface> bindings = const [],
     bool preventDuplicates = true,
     bool? popGesture,
+    bool? limitedSwipe,
     bool showCupertinoParallax = true,
     double Function(BuildContext context)? gestureWidth,
   });
@@ -41,6 +42,7 @@ mixin SintNavigationMixin {
     List<BindingsInterface> bindings = const [],
     bool preventDuplicates = true,
     bool? popGesture,
+    bool? limitedSwipe,
     bool showCupertinoParallax = true,
     double Function(BuildContext context)? gestureWidth,
   });
@@ -50,6 +52,7 @@ mixin SintNavigationMixin {
     bool Function(SintPage route)? predicate,
     bool opaque = true,
     bool? popGesture,
+    bool? limitedSwipe,
     String? id,
     String? routeName,
     dynamic arguments,

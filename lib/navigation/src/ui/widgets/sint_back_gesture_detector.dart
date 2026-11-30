@@ -5,8 +5,6 @@ import 'package:sint/navigation/src/ui/widgets/sint_back_gesture_controller.dart
 
 import 'directionality_drag_gesture_recognizer.dart';
 
-import 'package:sint/navigation/src/domain/extensions/context_extensions.dart';
-
 class SintBackGestureDetector<T> extends StatefulWidget {
   const SintBackGestureDetector({
     super.key,
@@ -129,9 +127,10 @@ class SintBackGestureDetectorState<T>
   double _dragAreaWidth(BuildContext context) {
     // For devices with notches, the drag area needs to be larger on the side
     // that has the notch.
+    final padding = MediaQuery.paddingOf(context);
     final dragAreaWidth = Directionality.of(context) == TextDirection.ltr
-        ? context.mediaQuery.padding.left
-        : context.mediaQuery.padding.right;
+        ? padding.left
+        : padding.right;
     return max(dragAreaWidth, widget.gestureWidth);
   }
 }

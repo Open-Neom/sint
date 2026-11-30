@@ -6,7 +6,7 @@ import '../../bin/migrate.dart';
 
 void main() {
   group('SintMigrator pubspec migration', () {
-    test('replaces get dependency with sint ^2.3.0', () {
+    test('replaces get dependency with sint ^2.4.0', () {
       const input = '''
 name: sample_app
 dependencies:
@@ -21,7 +21,7 @@ dependencies:
       );
       expect(result.changed, isTrue);
       expect(result.replacements, 1);
-      expect(result.updatedContent, contains('sint: ^2.3.0'));
+      expect(result.updatedContent, contains('sint: ^2.4.0'));
       expect(result.updatedContent, isNot(contains('get: ^4.6.6')));
     });
 
@@ -40,6 +40,55 @@ dependencies:
       expect(result.replacements, 1);
       expect(RegExp(r'\bsint\s*:').allMatches(result.updatedContent).length, 1);
       expect(result.updatedContent, isNot(contains('get: ^4.6.6')));
+    });
+
+    test('emits pubspec_intl_version warning for legacy intl pins and passes for ^0.20.2', () {
+      const legacyCaret = '''
+name: legacy_app
+dependencies:
+  get: ^4.6.6
+  intl: ^0.19.0
+''';
+      final r1 = SintMigrator.migratePubspec(
+        legacyCaret,
+        filePath: 'pubspec.yaml',
+      );
+      expect(r1.findings.length, 1);
+      expect(r1.findings.single.code, 'pubspec_intl_version');
+      expect(r1.findings.single.severity, AuditSeverity.warning);
+      expect(r1.findings.single.message, contains('intl: ^0.20.2'));
+
+      const legacyRange = '''
+name: legacy_range_app
+dependencies:
+  intl: ">=0.18.0 <0.20.0"
+''';
+      final r2 = SintMigrator.migratePubspec(
+        legacyRange,
+        filePath: 'pubspec.yaml',
+      );
+      expect(r2.findings.map((f) => f.code), ['pubspec_intl_version']);
+
+      const modern = '''
+name: modern_app
+dependencies:
+  sint: ^2.4.0
+  intl: ^0.20.2
+''';
+      final r3 = SintMigrator.migratePubspec(modern, filePath: 'pubspec.yaml');
+      expect(r3.findings, isEmpty);
+
+      const suppressed = '''
+name: suppressed_app
+dependencies:
+  # sint-ignore: pubspec_intl_version
+  intl: ^0.19.0
+''';
+      final r4 = SintMigrator.migratePubspec(
+        suppressed,
+        filePath: 'pubspec.yaml',
+      );
+      expect(r4.findings, isEmpty);
     });
   });
 
@@ -274,6 +323,87 @@ class SafePage extends StatelessWidget {
       );
       expect(res.findings, isEmpty);
     });
+
+    test('rewrites SnackPosition casing & TickerProvider mixins and flags GetPlatform (Issue #15)', () {
+      const input = '''
+import 'package:get/get.dart';
+
+// SnackPosition.BOTTOM and GetTickerProviderStateMixin in comment stay untouched
+class AnimController extends GetxController
+    with GetSingleTickerProviderStateMixin {
+  final doc = 'SnackPosition.TOP GetSingleTickerProviderStateMixin GetPlatform.isWeb';
+
+  void notify() {
+    Get.snackbar('Hi', 'Done', snackPosition: SnackPosition.BOTTOM);
+    Get.snackbar('Top', 'Info', snackPosition: SnackPosition.TOP);
+    if (GetPlatform.isIOS) {
+      Get.back();
+    }
+  }
+}
+
+class MultiAnimController extends GetxController
+    with GetTickerProviderStateMixin {
+  bool get ignoredPlatform {
+    // sint-ignore: sint_no_get_platform
+    return GetPlatform.isAndroid;
+  }
+}
+''';
+
+      final result = SintMigrator.migrateDartSource(
+        input,
+        filePath: 'lib/real_world_getx.dart',
+      );
+
+      expect(result.changed, isTrue);
+      expect(
+        result.updatedContent,
+        contains('with SingleTickerProviderStateMixin'),
+      );
+      expect(result.updatedContent, contains('with TickerProviderStateMixin'));
+      expect(
+        result.updatedContent,
+        contains('snackPosition: SnackPosition.bottom'),
+      );
+      expect(
+        result.updatedContent,
+        contains('snackPosition: SnackPosition.top'),
+      );
+      expect(
+        result.updatedContent,
+        isNot(contains('with GetSingleTickerProviderStateMixin')),
+      );
+      expect(
+        result.updatedContent,
+        isNot(contains('with GetTickerProviderStateMixin')),
+      );
+
+      // Comments and string literals must stay intact.
+      expect(
+        result.updatedContent,
+        contains(
+          '// SnackPosition.BOTTOM and GetTickerProviderStateMixin in comment stay untouched',
+        ),
+      );
+      expect(
+        result.updatedContent,
+        contains(
+          "'SnackPosition.TOP GetSingleTickerProviderStateMixin GetPlatform.isWeb'",
+        ),
+      );
+
+      // GetPlatform.isIOS triggers warning, while comment/string & sint-ignore do not.
+      final platformFindings = result.findings
+          .where((f) => f.code == 'sint_no_get_platform')
+          .toList();
+      expect(platformFindings.length, 1);
+      expect(platformFindings.single.severity, AuditSeverity.warning);
+      expect(
+        platformFindings.single.message,
+        contains('defaultTargetPlatform'),
+      );
+    });
   });
 
   group('SintMigrator end-to-end directory runner', () {
@@ -326,7 +456,7 @@ class MyCtrl extends GetxController {}
 
       expect(
         File('${tempDir.path}/pubspec.yaml').readAsStringSync(),
-        contains('sint: ^2.3.0'),
+        contains('sint: ^2.4.0'),
       );
       expect(
         File('${tempDir.path}/lib/app.dart').readAsStringSync(),

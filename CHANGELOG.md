@@ -1,5 +1,30 @@
 # Changelog - sint
 
+## [2.4.0] - 2026-11-30
+
+### Pillar N — iOS Edge-Only Back Gesture Default & Global `SintApp.customTransition` Fix ([#20](https://github.com/Open-Neom/sint/issues/20))
+- **Edge-Only iOS Interactive Back Swipe by Default (`limitedSwipe: true`)**: Fixed `SintPageRouteTransitionMixin.buildPageTransitions` so iOS interactive back gestures default to the leading screen edge (`limitedSwipe: true`, matching native Cupertino/iOS and GetX 4.x) instead of intercepting mid-screen horizontal drags inside `PageView`, `TabBarView`, and cards. Full-screen back swipe remains available as an explicit opt-in via `SintApp(limitedSwipe: false)` globally or `SintPage(limitedSwipe: false)` / `SintRoute.page(limitedSwipe: false)` per route, while `gestureWidth` constrains the leading-edge hit zone directly.
+- **Global `SintApp.customTransition` Precedence Fix**: Fixed `SintRoot` and `SintPageRouteTransitionMixin` so setting `SintApp(customTransition: ...)` without an explicit `defaultTransition` actually runs the global custom transition instead of being shadowed by the default theme transition.
+- **Granular `MediaQuery.paddingOf` in `SintBackGestureDetector`**: Switched `_dragAreaWidth` from `context.mediaQuery.padding` to `MediaQuery.paddingOf(context)`, avoiding unnecessary rebuilds on keyboard/orientation changes.
+
+### Pillar I & S — Zero-Stream Reactive Workers on `SintService` ([#16](https://github.com/Open-Neom/sint/issues/16))
+- **Shared `SintWorkersMixin` Across `SintController` & `SintService`**: Extracted SINT's zero-Stream synchronous worker engine into `SintWorkersMixin on SintLifeCycleMixin` (lazy nullable worker/timer lists with zero heap overhead when unused) and mixed it into both `SintController` and `SintService` (also exported from headless `package:sint/rx.dart`). Services extending `SintService` now natively support `ever`, `everAll`, `everSync`, `once`, `debounce`, `interval`, `computed`, `frameThrottled`, `rxFuture`, and `autoDispose` inside `onInit()`, with automatic cleanup and timer cancellation on `onClose()`.
+
+### Developer Experience — Expanded `sint:migrate` & `sint:audit` CLI Rules ([#15](https://github.com/Open-Neom/sint/issues/15))
+- **Real-World GetX Pattern Rewrites**: `dart run sint:migrate` now rewrites `SnackPosition.BOTTOM` → `SnackPosition.bottom`, `SnackPosition.TOP` → `SnackPosition.top`, `GetSingleTickerProviderStateMixin` → `SingleTickerProviderStateMixin`, and `GetTickerProviderStateMixin` → `TickerProviderStateMixin` safely outside comments and string literals, and updates `pubspec.yaml` dependencies to `sint: ^2.4.0`.
+- **Two New Audit Rules (12 Total)**:
+  - `sint_no_get_platform` (`WARN`): Flags legacy `GetPlatform.*` calls with replacement guidance (`kIsWeb` / `defaultTargetPlatform` from `package:flutter/foundation.dart`).
+  - `pubspec_intl_version` (`WARN`): Preflight check on `pubspec.yaml` warning when `intl` is pinned below `0.20` (`material_ui ^1.11.1` requires `intl: ^0.20.2`), with `# sint-ignore: pubspec_intl_version` support.
+
+### Benchmarks — Reproducible Native AOT Competitor Matrix ([#18](https://github.com/Open-Neom/sint/issues/18))
+- **Native AOT Competitor Suite (`tool/aot_benchmark.dart` & `test/benchmarks/BASELINE_2.4.0_AOT.md`)**: Added a zero-dependency `dart compile exe` native AOT runner outputting hardware/SDK metadata, JSON, and Markdown tables comparing SINT against `ValueNotifier`, Riverpod (`ProviderContainer` + `select`), and BLoC / `Cubit` across standard CRUD transactions (**12.56×** vs unbatched `ValueNotifier`), 256 Hz telemetry bursts (**7.57×** with `FrameThrottledRx`, **7.07×** with `Sint.frameBatch`), 240 tok/s on-device LLM streaming (**3.68×** vs `ValueNotifier`, **4.76×** vs BLoC), and 10,000-node RSS / per-1,000-update allocation footprints.
+- **Extended Live Flutter-Test Suite**: Added the 240 tok/s LLM streaming benchmark to `test/benchmarks/high_frequency_benchmark_test.dart` (**3.04×** faster than `ValueNotifier`, **7.61×** faster than immutable broadcast `Stream`).
+
+### Documentation — Large GetX Migration Guide & Brazilian Portuguese (`pt_BR`) Parity ([#17](https://github.com/Open-Neom/sint/issues/17), [#19](https://github.com/Open-Neom/sint/pull/19), [#14](https://github.com/Open-Neom/sint/issues/14))
+- **Large GetX Codebase Migration Guide**: Merged community PR [#19](https://github.com/Open-Neom/sint/pull/19) (`docs/MIGRATING_LARGE_GETX_APPS.md`) covering phased rollouts, `GetConnect`, `GetStorage`, `GetPlatform`, `SnackPosition`, `TickerProvider`, and `intl` upgrades for production codebases.
+- **Brazilian Portuguese (`pt_BR`) Documentation Overhaul**: Elevated all five files in `documentation/pt_BR/` (`README.md`, `state_management.md`, `injection_management.md`, `navigation_management.md`, `translation_management.md`) to full SINT `2.4.0` parity with zero stale legacy GetX snippets.
+- 100% backwards-compatible minor release (`2.4.0`): all `@Deprecated` `Get*` aliases and `SintMaterialApp` / `SintCupertinoApp` bridges remain intact throughout `2.x`.
+
 ## [2.3.0] - 2026-11-22
 
 ### Pillar S — High-Frequency Real-Time UI Primitives (`Sint.frameBatch`, `FrameThrottledRx`, `ObxSelect`)

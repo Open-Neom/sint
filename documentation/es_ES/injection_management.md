@@ -74,6 +74,8 @@ await Sint.putAsync<LocalStore>(() async => LocalStore.open());
 Sint.create<RowController>(() => RowController());
 ```
 
+Las subclases de `SintService` son `permanent: true` por defecto y desde **SINT 2.4** comparten `SintWorkersMixin` con `SintController` (`ever`, `everAll`, `once`, `debounce`, `interval`, `computed`, `frameThrottled`, `rxFuture`, `autoDispose`) con limpieza automática en `onClose()`.
+
 ---
 
 ## Sobrescritura con Scope y Testing (`SintScope`)

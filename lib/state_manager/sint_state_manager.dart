@@ -16,6 +16,7 @@ export 'src/engine/sint_builder.dart';
 export 'src/engine/list_notifier.dart';
 export 'src/engine/notifier.dart';
 export 'src/engine/sint_controller.dart';
+export 'src/engine/sint_workers_mixin.dart';
 
 // Listenable
 export 'src/sint_listenable.dart';

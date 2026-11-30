@@ -178,9 +178,10 @@ Use `IndexedRouteBuilder` for persistent tab stacks synchronized with imperative
 
 ---
 
-## Transitions & Runtime Inspection
+## Transitions, iOS Back Gestures & Runtime Inspection
 
-All 11 built-in transitions (`Transition.fade`, `Transition.fadeIn`, `Transition.cupertino`, `Transition.rightToLeft`, `Transition.downToUp`, `Transition.zoom`, etc.) are `const` with zero per-frame `Tween` allocations, and respect `materialTheme.pageTransitionsTheme`.
+- **Edge-Only iOS Back Gesture Default (`limitedSwipe: true`, SINT 2.4)**: Interactive iOS back gestures default to the leading screen edge so horizontal `PageView`, `TabBarView`, and cards coexist seamlessly without route pops intercepting mid-screen drags. Opt into full-screen back swipe globally via `SintApp(limitedSwipe: false)` or per page via `SintPage(limitedSwipe: false)`, and customize edge hit width via `gestureWidth`.
+- **`const` Transitions & Global `customTransition`**: All 11 built-in transitions (`Transition.fade`, `Transition.fadeIn`, `Transition.cupertino`, `Transition.rightToLeft`, `Transition.downToUp`, `Transition.zoom`, etc.) are `const` with zero per-frame `Tween` allocations, and respect `materialTheme.pageTransitionsTheme`. Setting `SintApp(customTransition: ...)` applies globally even when `defaultTransition` is omitted.
 
 Inspect the live navigation stack at runtime via:
 

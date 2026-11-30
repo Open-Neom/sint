@@ -45,8 +45,21 @@ The 5% above is an **example of a project-selected budget**, not a universal thr
 
 CI separates correctness/coverage from full serial performance, saves raw JSON/logs and enforces correctness in every workload. An automatic timing gate across unrelated hosted runners is not configured: no calibrated historical baseline exists. The explicit comparator supports a gate for paired measurements on controlled hosts.
 
+## Native AOT competitor matrix (`dart compile exe`)
+
+For release-style **native AOT** side-by-side comparisons against Flutter `ValueNotifier`, Riverpod (`ProviderContainer` + `select`), and BLoC / `Cubit` (sync broadcast stream + immutable `copyWith`) across standard CRUD mutations, 256 Hz telemetry bursts, 240 tok/s on-device LLM streaming, and 10,000-node RSS / per-1,000-update allocation footprints:
+
+    mkdir -p build/benchmarks
+    dart compile exe tool/aot_benchmark.dart -o build/benchmarks/sint_aot_bench
+    ./build/benchmarks/sint_aot_bench --rounds=21 --warmup=5
+    ./build/benchmarks/sint_aot_bench --json=build/benchmarks/aot.json --markdown=build/benchmarks/aot.md
+
+See [BASELINE_2.4.0_AOT.md](BASELINE_2.4.0_AOT.md) for the recorded Apple M4 Pro (`macos_arm64`) native AOT report and full transparency notes. To run the matching live Flutter-bound `Sint.frameBatch` / `FrameThrottledRx` / `ValueNotifier` tests inside `flutter test`, execute:
+
+    flutter test -j 1 test/benchmarks/high_frequency_benchmark_test.dart
+
 ## Flutter frame measurements
 
 See [the Flutter performance application](../../performance/README.md) for a runnable macOS profile/release application. It measures actual frame build/raster samples, rebuild counts and process RSS with an equivalent Obx/ValueListenableBuilder workload, in ABBA order.
 
-The BASELINE_1.3.1.md and BASELINE_1.4.0.md files are historical records from a different harness; do not compare their numbers directly with schema-2 measurements. Workers, widget lifecycle churn and competitors such as BLoC remain additional workloads; no BLoC speedup claim is implied by this suite.
+The BASELINE_1.3.1.md and BASELINE_1.4.0.md files are historical records from a different harness; do not compare their numbers directly with schema-2 or `BASELINE_2.4.0_AOT.md` measurements.

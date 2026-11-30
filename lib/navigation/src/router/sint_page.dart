@@ -16,6 +16,7 @@ import 'package:sint/navigation/src/router/route_template.dart';
 class SintPage<T> extends Page<T> {
   final SintPageBuilder page;
   final bool? popGesture;
+  final bool? limitedSwipe;
   final Map<String, String>? parameters;
   final String? title;
   final Transition? transition;
@@ -67,6 +68,7 @@ class SintPage<T> extends Page<T> {
     this.transitionDuration,
     this.reverseTransitionDuration,
     this.popGesture,
+    this.limitedSwipe,
     this.binding,
     this.bindings = const [],
     this.binds = const [],
@@ -101,6 +103,7 @@ class SintPage<T> extends Page<T> {
     PathDecoded? path,
     SintPageBuilder? page,
     bool? popGesture,
+    bool? limitedSwipe,
     Map<String, String>? parameters,
     String? title,
     Transition? transition,
@@ -140,6 +143,7 @@ class SintPage<T> extends Page<T> {
       path: path ?? ((name == null || name == this.name) ? this.path : null),
       page: page ?? this.page,
       popGesture: popGesture ?? this.popGesture,
+      limitedSwipe: limitedSwipe ?? this.limitedSwipe,
       parameters: parameters ?? this.parameters,
       title: title ?? this.title,
       transition: transition ?? this.transition,

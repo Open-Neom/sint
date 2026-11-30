@@ -126,7 +126,9 @@ Obx(() => switch (controller.profile.value) {
 
 ---
 
-## Workers Síncronos Zero-Stream
+## Workers Síncronos Zero-Stream (`SintController` y `SintService`)
+
+Los workers corren directamente sobre callbacks de `ListNotifier` (sin `StreamController`) y se limpian automáticamente en `onClose()` tanto en `SintController` como en `SintService` (vía `SintWorkersMixin` en SINT 2.4):
 
 ```dart
 @override
@@ -135,8 +137,8 @@ void onInit() {
   ever<int>(count, (v) => Sint.log('cambió: $v'));
   everAll([items, price], (_) => Sint.log('entradas actualizadas'));
   once<int>(count, (v) => Sint.log('primer cambio: $v'));
-  debounce<String>(query, (q) => search(q), time: const Duration(milliseconds: 300));
-  interval<int>(clicks, (c) => track(c), time: const Duration(seconds: 1));
+  debounce<String>(query, (q) => search(q), duration: const Duration(milliseconds: 300));
+  interval<int>(clicks, (c) => track(c), duration: const Duration(seconds: 1));
 }
 ```
 

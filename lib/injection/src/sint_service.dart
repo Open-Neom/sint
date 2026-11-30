@@ -1,4 +1,5 @@
 import 'package:sint/injection/src/lifecycle.dart';
+import 'package:sint/state_manager/src/engine/sint_workers_mixin.dart';
 
 /// Base class for long-lived, application-wide services in Pillar I (Injection).
 ///
@@ -8,14 +9,20 @@ import 'package:sint/injection/src/lifecycle.dart';
 /// `Sint.lazyPut`, surviving route pops and `Sint.deleteAll(force: false)`
 /// until `Sint.delete<MyService>(force: true)` or `Sint.reset()` is called.
 ///
+/// Includes zero-Stream reactive workers (`ever`, `everAll`, `everSync`,
+/// `once`, `debounce`, `interval`), `computed`, `frameThrottled`, `rxFuture`,
+/// and `autoDispose` via [SintWorkersMixin] with automatic teardown in
+/// [onClose].
+///
 /// ```dart
 /// class AuthService extends SintService {
-///   Future<AuthService> init() async {
-///     await restoreSession();
-///     return this;
+///   final token = RxnString();
+///
+///   @override
+///   void onInit() {
+///     super.onInit();
+///     ever(token, (next) => syncAuthHeader(next));
 ///   }
 /// }
-///
-/// await Sint.putAsync(() => AuthService().init());
 /// ```
-abstract class SintService with SintLifeCycleMixin {}
+abstract class SintService with SintLifeCycleMixin, SintWorkersMixin {}

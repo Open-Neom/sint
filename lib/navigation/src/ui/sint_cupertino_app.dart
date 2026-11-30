@@ -70,6 +70,7 @@ class SintCupertinoApp extends StatelessWidget {
   final bool? enableLog;
   final LogWriterCallback? logWriterCallback;
   final bool? popGesture;
+  final bool? limitedSwipe;
   final SmartManagement smartManagement;
   final BindingsInterface? initialBinding;
   final Duration? transitionDuration;
@@ -141,6 +142,7 @@ class SintCupertinoApp extends StatelessWidget {
     this.enableLog = kDebugMode,
     this.logWriterCallback,
     this.popGesture,
+    this.limitedSwipe,
     this.transitionDuration,
     this.defaultGlobalState,
     this.highContrastTheme,
@@ -199,6 +201,7 @@ class SintCupertinoApp extends StatelessWidget {
     this.enableLog = kDebugMode,
     this.logWriterCallback,
     this.popGesture,
+    this.limitedSwipe,
     this.smartManagement = SmartManagement.full,
     this.initialBinding,
     this.transitionDuration,
@@ -254,6 +257,7 @@ class SintCupertinoApp extends StatelessWidget {
         translationsKeys: translationsKeys,
         unknownRoute: unknownRoute,
         defaultPopGesture: popGesture,
+        defaultLimitedSwipe: limitedSwipe ?? true,
         defaultOpaqueRoute: opaqueRoute ?? true,
       ),
       child: Builder(

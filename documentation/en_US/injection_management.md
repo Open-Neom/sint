@@ -84,7 +84,7 @@ await Sint.putAsync<LocalStore>(() async => LocalStore.open());
 Sint.create<RowController>(() => RowController());
 ```
 
-`SintService` subclasses default to `permanent: true` and stay alive across route changes until explicitly deleted or reset.
+`SintService` subclasses default to `permanent: true`, stay alive across route changes until explicitly deleted (`Sint.delete<MyService>(force: true)`), and share `SintWorkersMixin` with `SintController` (`ever`, `everAll`, `once`, `debounce`, `interval`, `computed`, `frameThrottled`, `rxFuture`, `autoDispose`) with automatic `onClose()` teardown.
 
 ---
 

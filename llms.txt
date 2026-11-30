@@ -1,4 +1,4 @@
-# SINT (State · Injection · Navigation · Translation) — v2.3.0 LLM Reference
+# SINT (State · Injection · Navigation · Translation) — v2.4.0 LLM Reference
 
 > Extreme-performance, Clean Architecture micro-framework for Flutter (`>=3.47.0`, Dart `^3.13.0`).
 > Battle-tested in production across Open Neom's `70+` modular packages (Audio DAW/DSP, 3D/VR + Flutter GPU, 256 Hz EEG streams, on-device LLM streaming, and Web/Wasm suites).
@@ -101,6 +101,7 @@ Binds(
   - `Sint.contract<S, I>(() => I(), tag: 'v2', isDefault: true, aliases: [...])`
   - `Sint.putContract<S, I>(instance)` / `await Sint.putContractAsync<S, I>(() async => ...)`
   - `Sint.find<S>()`, `Sint.findOrNull<S>()`, `Sint.findOrPut<S>(() => ...)`, `Sint.findAll<S>()`, `Sint.findAt<S>(0)` (NEVER write `Sint.isRegistered<T>() ? Sint.find<T>() : null` or `try { Sint.find<T>() } catch` — use `Sint.findOrNull<T>()` or `Sint.findOrPut<T>(() => ...)`!)
+- **Permanent Services with Reactive Workers (`SintService` — SINT 2.4)**: `SintService` shares `SintWorkersMixin` with `SintController` (`ever`, `everAll`, `everSync`, `once`, `debounce`, `interval`, `computed`, `frameThrottled`, `rxFuture`, `autoDispose`) with automatic teardown on `onClose()` and zero heap allocations when unused.
 - **Scoped Overrides (`SintScope` for Widget Subtrees & Unit Tests)**:
   ```dart
   await SintScope.run(
@@ -146,6 +147,7 @@ final saved = await profileRoute.to(
 - **Page navigation**: `Sint.toNamed('/path')`, `Sint.offNamed('/path')`, `Sint.offNamedUntil('/path', predicate)`, `Sint.offAndToNamed('/path')`, `Sint.offAllNamed('/login')`, `Sint.to(() => Page())`, `Sint.off(() => Page())`, `Sint.until(predicate)`, `Sint.back(result: true)`, `Sint.maybePop(result)`, `Sint.canPop`, and typed `profileRoute.uri(...)` / `profileRoute.offAndTo(...)`.
 - **Overlays**: `Sint.dialog<T>(widget)`, `Sint.bottomSheet<T>(widget)`, `Sint.snackbar(title, msg)` — ALWAYS dismiss dialogs/sheets with `Sint.pop([result])`.
 - **Route Arguments & Parameters**: Prefer `Sint.argumentsAs<MyArgs>()` (returns `null` safely on type mismatch or headless tests) instead of unsafe `Sint.arguments as MyArgs`; `Sint.parameters`, `Sint.pathParams`, and `Sint.queryParams` safely return empty maps when `SintRoot` is unmounted.
+- **iOS Back Gesture & Global Custom Transitions (SINT 2.4)**: `limitedSwipe` defaults to `true` (leading-edge back swipe) so horizontal `PageView` and cards work seamlessly on iOS; opt into full-screen swipe with `SintApp(limitedSwipe: false)` or `SintPage(limitedSwipe: false)`. Setting `SintApp(customTransition: ...)` takes effect even when `defaultTransition` is omitted.
 - **Middlewares (`SintMiddleware`)**: Override synchronous `RouteSettings? redirect(String? route)` or async `Future<RouteDecoder?> redirectDelegate(RouteDecoder route)`. Enforced before stack mutation across all navigation methods.
 
 ---
@@ -177,5 +179,5 @@ final snapshot = Sint.diagnostics.snapshot();     // Unified 4-pillar JSON snaps
 
 - VM Service Extensions registered automatically in `!kReleaseMode`: `ext.sint.getSnapshot`, `ext.sint.getDependencies`, `ext.sint.getRoutes`, `ext.sint.getLocalization`, `ext.sint.getRebuildStats`.
 - Built-in CLI tools:
-  - `dart run sint:migrate . --dry-run` / `--apply` (migrates `pubspec.yaml` + GetX symbols)
-  - `dart run sint:audit . --fail-on-warnings --strict --json` (read-only 10-rule architectural linter for CI)
+  - `dart run sint:migrate . --dry-run` / `--apply` (migrates `pubspec.yaml`, `Get*` symbols, `SnackPosition.BOTTOM/TOP`, `Get*TickerProviderStateMixin`, and flags `GetPlatform` / legacy `intl <0.20`)
+  - `dart run sint:audit . --fail-on-warnings --strict --json` (read-only 12-rule architectural linter for CI)

@@ -61,6 +61,7 @@ class PageRedirect {
       // performOutGoingAnimation: _r.performOutGoingAnimation,
       transition: r.transition,
       popGesture: r.popGesture,
+      limitedSwipe: r.limitedSwipe,
       fullscreenDialog: r.fullscreenDialog,
       middlewares: MiddlewareRunner.combine(global, r.middlewares),
     );

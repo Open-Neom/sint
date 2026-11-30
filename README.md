@@ -61,25 +61,24 @@ Most Flutter state/DI libraries are designed around CRUD forms. **SINT is engine
 
 ---
 
-## What's New in 2.3.0
+## What's New in 2.4.0
 
-1. **High-Frequency Real-Time UI Primitives (`Sint.frameBatch`, `FrameThrottledRx`, `ObxSelect`)**:
-   - **`Sint.frameBatch(() { ... })` & `Sint.flushFrameBatch()`**: Coalesces rapid multi-tick mutations (256 Hz sensors, DAW playheads, VR poses, LLM token streams) across separate async callbacks into **at most one VSync frame flush** with zero per-tick allocations (**8× fewer UI dispatches** and **3.56× faster** than unbatched `ValueNotifier` in our 60-frame telemetry benchmark).
-   - **`FrameThrottledRx<T>` (`rx.throttledToFrame()` & `controller.frameThrottled(rx)`)**: Zero-Stream, zero-Timer VSync-throttled derived signal that skips notifications when unobserved or when sub-frame jitter returns to the last emitted value (`0 → 1 → 0` emits 0 rebuilds), with automatic `onClose()` disposal on `SintController`.
-   - **`ObxSelect<T>`**: Inline fine-grained selector widget (`ObxSelect(selector: ..., builder: ..., equals: ...)`) that rebuilds **only** when the projected slice changes, eliminating boilerplate `Computed` fields for complex `Rx<Model>` objects.
-2. **Automated GetX → SINT Migration & 10-Rule Architectural Linter (`dart run sint:migrate` & `dart run sint:audit`)**:
-   - Built-in pure-Dart CLIs (`bin/migrate.dart`, `bin/audit.dart`, zero extra dependencies) with `--dry-run`, `--apply`, `--strict`, `--fail-on-warnings`, `--rule=`, `--json` CI reporting, and inline `// sint-ignore: <code>` suppressions.
-   - Rewrites `pubspec.yaml` (`get:` → `sint: ^2.3.0`) and Dart imports/symbols (`Get*` → `Sint*`, `getPages:` → `sintPages:`) safely outside comments and string literals, while auditing **10 real-world architectural rules** (`sint_no_get_connect`, `bind_put_closure_trap`, `sint_back_inside_modal`, `avoid_sint_put_in_build`, `avoid_direct_navigator`, `prefer_sint_find_or_null`, `prefer_sint_find_or_put`, `prefer_contract_binding`, `prefer_sint_batch`, and `--strict` `deprecated_flutter_ui_import`).
-3. **Built-in Runtime Diagnostics, `onRebuild` Hook & VM Service Extensions (`Sint.diagnostics`)**:
-   - Zero-overhead 4-pillar inspector (`Sint.diagnostics.snapshot()`, `stateSnapshot()`, `dependenciesSnapshot()`, `routesSnapshot()`, `localizationSnapshot()`).
-   - Opt-in live `Obx` / `ObxSelect` rebuild hot-spot profiler (`Sint.diagnostics.enableRebuildTracking = true`, `debugLabel:`, `rebuildStats()`) plus `Sint.diagnostics.onRebuild` for external watchdogs (e.g. `sint_sentinel`'s `StateWatchdog`).
-   - Automatically registers Dart VM Service Extensions (`ext.sint.getSnapshot`, `ext.sint.getDependencies`, `ext.sint.getRoutes`, `ext.sint.getLocalization`, `ext.sint.getRebuildStats`) in debug/profile builds (`!kReleaseMode`).
-4. **Ecosystem Ergonomics Proven Across 70+ Open Neom Packages (`Sint.findOrPut`, `Sint.argumentsAs<T>()`, Headless-Safe Route Getters)**:
-   - **`Sint.findOrPut<T>(() => ...)`**: Atomic single-lookup find-or-register honoring `SintScope` overrides (eliminates `Sint.isRegistered<T>() ? Sint.find<T>() : Sint.put(T())` boilerplate).
-   - **`Sint.argumentsAs<T>()` & Headless-Safe Route Getters**: Type-safe `argumentsAs<T>()` (never throws `TypeError`) and `SintRoot`-guarded `arguments`, `parameters`, `pathParams`, `queryParams`, `routeParam`, `pathParam`, `queryParam`, and `queryParamOrDefault` so controllers work cleanly in unit tests without `try/catch` wrappers; `Sint.find` now throws a typed `StateError` (`only_throw_errors`).
+1. **iOS Edge-Only Back Gesture Default (`limitedSwipe: true`) & Global `SintApp.customTransition` ([#20](https://github.com/Open-Neom/sint/issues/20))**:
+   - iOS interactive back swipes now default to the leading screen edge (`limitedSwipe: true`), so horizontal `PageView` and card swipes work seamlessly out of the box without competing with route pops. Opt into full-screen back swipe globally via `SintApp(limitedSwipe: false)` or per route via `SintPage(limitedSwipe: false)`, and tune the edge zone directly with `gestureWidth`.
+   - `SintApp(customTransition: ...)` now activates cleanly even when `defaultTransition` is omitted, and `SintBackGestureDetector` uses granular `MediaQuery.paddingOf(context)`.
+2. **Zero-Stream Reactive Workers on `SintService` (`SintWorkersMixin`) ([#16](https://github.com/Open-Neom/sint/issues/16))**:
+   - `SintService` now shares SINT's zero-Stream synchronous worker engine with `SintController` (`ever`, `everAll`, `everSync`, `once`, `debounce`, `interval`, `computed`, `frameThrottled`, `rxFuture`, `autoDispose`), with automatic teardown in `onClose()` and zero heap allocations when unused.
+3. **Expanded 12-Rule `sint:migrate` & `sint:audit` CLIs ([#15](https://github.com/Open-Neom/sint/issues/15))**:
+   - Rewrites `SnackPosition.BOTTOM` / `SnackPosition.TOP` → `SnackPosition.bottom` / `SnackPosition.top` and `GetSingleTickerProviderStateMixin` / `GetTickerProviderStateMixin` → Flutter's native mixins safely outside comments and strings.
+   - Adds `sint_no_get_platform` (`WARN`, guiding to `kIsWeb` / `defaultTargetPlatform`) and `pubspec_intl_version` (`WARN`, flagging `intl <0.20` pins incompatible with `material_ui ^1.11.1`).
+4. **Reproducible Native AOT Competitor Benchmark Matrix ([#18](https://github.com/Open-Neom/sint/issues/18))**:
+   - New zero-dependency `dart compile exe` benchmark runner (`tool/aot_benchmark.dart` + [`BASELINE_2.4.0_AOT.md`](test/benchmarks/BASELINE_2.4.0_AOT.md)) comparing SINT against `ValueNotifier`, Riverpod, and BLoC across CRUD transactions (**12.56×** vs unbatched `ValueNotifier`), 256 Hz telemetry (**7.57×** with `FrameThrottledRx`), 240 tok/s on-device LLM streaming (**3.68×** vs `ValueNotifier`, **4.76×** vs BLoC), and 10,000-node RSS / allocation counts.
+5. **Large GetX Migration Guide & Brazilian Portuguese (`pt_BR`) Parity ([#17](https://github.com/Open-Neom/sint/issues/17), [#19](https://github.com/Open-Neom/sint/pull/19), [#14](https://github.com/Open-Neom/sint/issues/14))**:
+   - Merged community guide [`docs/MIGRATING_LARGE_GETX_APPS.md`](docs/MIGRATING_LARGE_GETX_APPS.md) and elevated all five [`documentation/pt_BR/`](documentation/pt_BR/README.md) guides to full SINT `2.4.0` parity.
 
 ### Previous 2.x Milestones
 
+- **`2.3.0`**: High-frequency real-time UI primitives (`Sint.frameBatch`, `FrameThrottledRx`, `ObxSelect`), built-in `dart run sint:migrate` & `dart run sint:audit` CLIs, `Sint.findOrPut`, `Sint.argumentsAs<T>()`, and built-in 4-pillar runtime diagnostics (`Sint.diagnostics` + `ext.sint.*` VM Service Extensions).
 - **`2.2.2`**: Flutter 3.50 / Dart 3.14 clean static analysis (`160/160` pub points readiness), decoupled 49 legacy SDK material/cupertino imports, leak-free `Sint.snackbar()`, `const` transitions, standalone `SintAppBar` parity, and `Bind.put` dynamic-type hardening.
 - **`2.2.1`**: Full `Navigator`-free APIs (`Sint.maybePop`, `Sint.canPop`, safe `Sint.pop`), automatic `MaterialApp`/`CupertinoApp` widget-test fallback via `Sint.resolveNavigator`, and synchronous snackbar queue cancellation.
 - **`2.2.0`**: Single-element `MultiBinder` ($O(1)$ widget depth), glitch-free & lazy `Computed`, single-slot `Obx`, reactive `.tr` with zero-reassemble `Sint.updateLocale`, unified Navigator 2.0 `SintMiddleware` guards, `Sint.putContractAsync`, `package:sint/rx.dart`, and [`llms.txt`](llms.txt).
@@ -92,7 +91,7 @@ Most Flutter state/DI libraries are designed around CRUD forms. **SINT is engine
 
 ```yaml
 dependencies:
-  sint: ^2.3.0
+  sint: ^2.4.0
 ```
 
 ```dart
@@ -145,7 +144,7 @@ void main() => runApp(
 
 ### 30-Second Golden Rules
 
-| Scenario | Recommended SINT 2.3 Idiom | Why |
+| Scenario | Recommended SINT 2.4 Idiom | Why |
 | --- | --- | --- |
 | **Dismiss dialog / bottom sheet** | `Sint.pop(result)` | Pops the active overlay without accidentally popping the underlying page route. |
 | **Pop a page route** | `Sint.back(result: value)` or `Sint.maybePop(value)` | Honors `PopScope` and safely handles root routes. |
@@ -171,7 +170,7 @@ GetX was criticized for bundling unrelated utilities (`GetConnect` HTTP/sockets,
 
 Building an equivalent 4-pillar feature (Reactive State + Derived Value + Scoped DI + Parameterized Route + i18n + Snackbar):
 
-| Dimension | **SINT 2.3** | **BLoC Stack** (`bloc` + `get_it` + `go_router` + `intl`) | **Riverpod Stack** (`riverpod` + `go_router` + `intl`) | **Provider Stack** (`provider` + `go_router` + `intl`) | **Legacy GetX** |
+| Dimension | **SINT 2.4** | **BLoC Stack** (`bloc` + `get_it` + `go_router` + `intl`) | **Riverpod Stack** (`riverpod` + `go_router` + `intl`) | **Provider Stack** (`provider` + `go_router` + `intl`) | **Legacy GetX** |
 | --- | --- | --- | --- | --- | --- |
 | **Packages to Maintain & Audit** | **1 (`sint`)** | 5+ external packages | 4+ packages + `build_runner` | 4+ external packages | 1 (bloated with HTTP/utils) |
 | **Files Touched per Feature** | **1–2 files** | 5–6 files | 4–5 files (`.g.dart`, `.arb`) | 4 files | 1–2 files |
@@ -182,14 +181,15 @@ Building an equivalent 4-pillar feature (Reactive State + Derived Value + Scoped
 | **Route Matching (N)** | **Multi-Level Prefix Trie ($O(\text{depth})$)** | External (`go_router`) | External (`go_router`) | External (`go_router`) | Linear / 1st-segment regex |
 | **Flutter 3.47+ Standalone UI** | **Native (`SintApp`)** | Manual host setup | Manual host setup | Manual host setup | Unsupported |
 
-### Verified Benchmarks ([`four_pillars_benchmark_test.dart`](test/benchmarks/four_pillars_benchmark_test.dart) · [`high_frequency_benchmark_test.dart`](test/benchmarks/high_frequency_benchmark_test.dart))
+### Verified Benchmarks ([`BASELINE_2.4.0_AOT.md`](test/benchmarks/BASELINE_2.4.0_AOT.md) · [`high_frequency_benchmark_test.dart`](test/benchmarks/high_frequency_benchmark_test.dart) · [`four_pillars_benchmark_test.dart`](test/benchmarks/four_pillars_benchmark_test.dart))
 
-| Workload | SINT 2.3 Median | Baseline / Alternative Median | Result |
+| Workload | SINT 2.4 Median | Baseline / Alternative Median | Result |
 | --- | ---: | ---: | --- |
-| **Pillar S (High-Frequency)** — 60 Frames × 8 Bursts/Frame (256–480 Hz) × 50 Subscribers | **`20.6 µs`** (`Sint.frameBatch`, 3,000 dispatches)<br/>**`39.6 µs`** (`FrameThrottledRx`, 3,000 dispatches) | `73.3 µs` (`ValueNotifier`, 24,000 dispatches)<br/>`74.8 µs` (Unbatched `Rx`, 24,000 dispatches) | **8× fewer UI dispatches**<br/>**3.56× faster** (`Sint.frameBatch`) · **1.85× faster** (`FrameThrottledRx`) |
-| **Pillar S (Transaction)** — 20-Widget Screen, 4-Field Update + Derived Total | **`0.23 µs/op`** (`Sint.batch` + `Computed`) | `0.37 µs/op` (Unbatched `Rx`)<br/>`0.90 µs/op` (`ChangeNotifier`)<br/>`1.02 µs/op` (Immutable State Copy) | **1.6× faster** than unbatched `Rx`<br/>**4.0× – 4.5× faster** than `ChangeNotifier` / `BLoC` |
+| **Native AOT — 256 Hz Telemetry** (`dart compile exe`, 60 Frames × 8 Bursts × 50 Subs) | **`42.0 µs`** (`FrameThrottledRx`)<br/>**`45.0 µs`** (`Sint.frameBatch`) | `318.0 µs` (`ValueNotifier` / Riverpod)<br/>`508.0 µs` (BLoC / Cubit stream) | **8× fewer dispatches · 0 heap objects**<br/>**7.57×** vs `ValueNotifier`/Riverpod · **12.1×** vs BLoC |
+| **Native AOT — 240 tok/s On-Device LLM Stream** (60 Frames × 4 tok/frame × 20 Subs) | **`38.0 µs`** (`Sint.frameBatch`, 1,200 disp.) | `140.0 µs` (`ValueNotifier`, 4,800 disp.)<br/>`142.0 µs` (Riverpod) · `181.0 µs` (BLoC) | **4× fewer UI dispatches**<br/>**3.68×** vs `ValueNotifier` · **4.76×** vs BLoC |
+| **Native AOT — Standard CRUD Transaction** (2,000 × 4-field updates, 20 Widgets) | **`164.0 µs`** (`Sint.batch` + `Computed`, 0 alloc) | `199.0 µs` (Riverpod `select`)<br/>`911.0 µs` (BLoC) · `2,060 µs` (`ValueNotifier`) | **12.56×** vs unbatched `ValueNotifier`<br/>**5.55×** vs BLoC · **1.21×** vs Riverpod `select` |
+| **Native AOT — 10,000 Live Subscribed Nodes RSS** | **`+0 KiB`** (zero-Stream single-slot `Rx`) | `+512 KiB` (`ValueNotifier`)<br/>`+1,568 KiB` (Riverpod) · `+2,688 KiB` (BLoC) | **Zero per-signal `StreamController` overhead** |
 | **Pillar N** — 1,000 Shared-Prefix Routes (`/api/item999/:id`) | **`2.56 µs/op`** (Multi-Level Trie) | `250.48 µs/op` (1st-segment / linear regex scan) | **97.8× faster** ($O(\text{depth})$ constant scaling) |
-| **Pillar I** — Hot Typed/Tagged Dependency Lookup (`Sint.find<T>`) | **`0.021 µs/op`** (Reified `Type` registry) | — | **~47M lookups/sec** (Web/Wasm minification-safe) |
 | **Full S·I·N·T Cycle** (Route Match + `Sint.find` + `batch`/`computed` + `.trParams`) | **`3.57 µs/op`** | — | **~280,000 complete 4-pillar cycles/sec** |
 
 ---
@@ -205,7 +205,7 @@ dart run sint:migrate . --dry-run
 # 2. Apply pubspec.yaml and Dart symbol rewrites (Get* -> Sint*, getPages -> sintPages):
 dart run sint:migrate . --apply
 
-# 3. Run read-only architectural linting in CI (10 rules, exits 1 on warnings):
+# 3. Run read-only architectural linting in CI (12 rules, exits 1 on warnings):
 dart run sint:audit . --fail-on-warnings --strict
 
 # 4. Export JSON diagnostics for CI pipelines:

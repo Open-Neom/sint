@@ -1,6 +1,6 @@
 name: sint
 description: SINT (State, Injection, Navigation, Translation) - Extreme-performance Clean Architecture micro-framework for Flutter.
-version: 2.3.0
+version: 2.4.0
 homepage: https://github.com/Open-Neom/sint
 repository: https://github.com/Open-Neom/sint
 issue_tracker: https://github.com/Open-Neom/sint/issues

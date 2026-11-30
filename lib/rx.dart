@@ -22,4 +22,5 @@ export 'state_manager/src/domain/typedefs/state_typedefs.dart';
 export 'state_manager/src/engine/list_notifier.dart';
 export 'state_manager/src/engine/notifier.dart';
 export 'state_manager/src/engine/sint_controller.dart';
+export 'state_manager/src/engine/sint_workers_mixin.dart';
 export 'state_manager/src/sint_listenable.dart';

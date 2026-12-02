@@ -8,7 +8,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  sint: ^2.3.0
+  sint: ^2.4.0
 dev_dependencies:
   flutter_test:
     sdk: flutter
